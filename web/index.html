@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>4×4 无二极管键阵扫描台</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>4×4 无二极管键阵 · 扫描检修台</h1>
+  <div class="sub">
+    单时钟同步复位 · 每行 4 拍末拍采列 · 16 拍/轮 · 连续 3 轮异读翻转 ·
+    2×2 四角同闭冻结 · valid/ready 握手下发
+  </div>
+</header>
+
+<section class="panels">
+  <!-- ============================ 配置区 ============================ -->
+  <div class="card config">
+    <h2>轮次区间配置</h2>
+    <p class="hint">按轮填写各键<strong>按住区间</strong>与全局<strong>停收区间</strong>（含端点，留空表示无）。
+      区间可填多段，以 <code>;</code> 分隔，例如 <code>0-19;30-35</code>。</p>
+
+    <table class="cfg-table" id="cfgTable">
+      <thead>
+        <tr><th>键号</th><th>行,列</th><th>按住轮次区间</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <div class="cfg-row">
+      <label for="stallInput">停收区间（ready=0）：</label>
+      <input id="stallInput" type="text" placeholder="例如 21-40，留空为不停收" />
+    </div>
+    <div class="cfg-row">
+      <label for="roundsInput">仿真轮数：</label>
+      <input id="roundsInput" type="number" min="1" max="64" value="45" />
+    </div>
+
+    <div class="btn-row">
+      <button id="btnSpec" class="primary">载入题目样例</button>
+      <button id="btnClear">清空</button>
+      <button id="btnRun">运行整轮</button>
+      <button id="btnStep">单拍步进</button>
+      <button id="btnRound">步进一轮</button>
+      <button id="btnReset">复位</button>
+    </div>
+
+    <div class="presets">
+      <button data-preset="A">场景 A：不停收</button>
+      <button data-preset="B">场景 B：21–40 轮停收</button>
+      <button data-preset="ghost">鬼影演示（0/1/4 同按）</button>
+    </div>
+  </div>
+
+  <!-- ============================ 综合结果 ============================ -->
+  <div class="card synth">
+    <h2>综合结果（Yosys）</h2>
+    <div id="synthReport" class="synth-box">加载中…</div>
+    <h3>触发器预算</h3>
+    <table class="ff-table" id="ffTable"></table>
+  </div>
+</section>
+
+<!-- ============================ 矩阵与握手 ============================ -->
+<section class="panels">
+  <div class="card">
+    <h2>矩阵实时状态</h2>
+    <div class="matrix-wrap">
+      <table class="matrix" id="matrixView"><tbody></tbody></table>
+    </div>
+    <div class="legend">
+      <span><i class="sw sw-held"></i>物理按住</span>
+      <span><i class="sw sw-raw"></i>本轮读闭合(含鬼影)</span>
+      <span><i class="sw sw-state"></i>已确认按下</span>
+      <span><i class="sw sw-ghost"></i>矩形冻结</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>握手 / 键状态</h2>
+    <div class="handshake">
+      <div><span class="lbl">ev_valid</span><b id="hsValid">0</b></div>
+      <div><span class="lbl">ready</span><b id="hsReady">1</b></div>
+      <div><span class="lbl">ev_kind</span><b id="hsKind">—</b></div>
+      <div><span class="lbl">ev_key</span><b id="hsKey">—</b></div>
+      <div><span class="lbl">当前轮</span><b id="hsRound">0</b></div>
+      <div><span class="lbl">拍</span><b id="hsBeat">0/16</b></div>
+    </div>
+    <h3>已握手事件流</h3>
+    <ol class="event-list" id="eventList"></ol>
+  </div>
+</section>
+
+<!-- ============================ 逐拍表 ============================ -->
+<section class="card trace-card">
+  <h2>逐拍扫描记录</h2>
+  <p class="hint">每拍一行：当前行驱动、四根列线读数（<strong>低=闭合</strong>）、
+    末拍采样标记、valid/ready 握手、鬼影冻结与翻转、16 键去抖状态。</p>
+  <div class="table-scroll">
+    <table class="trace" id="traceTable">
+      <thead>
+        <tr>
+          <th>拍(tick)</th><th>轮</th><th>拍内</th>
+          <th>行驱动</th><th>列读数 C3..C0</th><th>末拍采样</th>
+          <th>ready</th><th>valid</th><th>握手</th>
+          <th>本拍翻转/冻结</th><th>键状态（按下位）</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  引擎 <code>web/engine.js</code> 与 <code>rtl/key_scan.v</code> 同语义；
+  事件序列由 Icarus Verilog 自检 testbench 与本页 JS 引擎双重校验。
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

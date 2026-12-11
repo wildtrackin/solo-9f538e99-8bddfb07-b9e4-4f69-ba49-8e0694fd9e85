@@ -1,0 +1,13 @@
+# Scan bench stack: builds the Yosys synthesis stage and serves the web UI.
+#   docker compose up --build
+# then open http://localhost:8080
+services:
+  scan-bench:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: key-matrix-scan-bench:latest
+    container_name: key-matrix-scan-bench
+    ports:
+      - "8080:80"
+    restart: unless-stopped

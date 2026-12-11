@@ -1,0 +1,14 @@
+#==============================================================================
+# synth.ys : synthesize key_scan and emit two JSON dumps
+#   key_scan_proc.json  : post-proc netlist, keeps RTL reg names for the
+#                         flip-flop bit/latch accounting script
+#   key_scan_synth.json : final flattened+abc gate-level netlist
+#==============================================================================
+read_verilog -sv rtl/key_scan.v
+hierarchy -top key_scan
+proc
+opt
+write_json synth/key_scan_proc.json
+synth -flatten -top key_scan
+stat
+write_json synth/key_scan_synth.json

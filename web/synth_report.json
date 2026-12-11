@@ -1,0 +1,48 @@
+{
+  "ff_bits": 128,
+  "ff_cells": 128,
+  "ff_budget": 140,
+  "latches": 0,
+  "groups": {
+    "beat_cnt": {
+      "bits": 4,
+      "rtl_width": 4
+    },
+    "round_cnt": {
+      "bits": 6,
+      "rtl_width": 6
+    },
+    "raw_q": {
+      "bits": 16,
+      "rtl_width": 16
+    },
+    "key_state": {
+      "bits": 16,
+      "rtl_width": 16
+    },
+    "deb_cnt": {
+      "bits": 32,
+      "rtl_width": 32
+    },
+    "pend_slot": {
+      "bits": 32,
+      "rtl_width": 32
+    },
+    "pend_dir": {
+      "bits": 16,
+      "rtl_width": 16
+    },
+    "ev_valid": {
+      "bits": 1,
+      "rtl_width": 1
+    },
+    "ev_kind": {
+      "bits": 1,
+      "rtl_width": 1
+    },
+    "ev_key": {
+      "bits": 4,
+      "rtl_width": 4
+    }
+  }
+}
